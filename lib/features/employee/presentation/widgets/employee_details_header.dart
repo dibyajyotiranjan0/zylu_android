@@ -10,6 +10,7 @@ class EmployeeDetailsHeader extends GetView<EmployeeDetailsController> {
   Widget build(BuildContext context) {
     final profile = controller.employee.value?.profile;
     final systemRoles = controller.employee.value?.systemRoles;
+    final bool isFlagged = controller.isFlagged();
 
     return Container(
       width: double.infinity,
@@ -19,13 +20,18 @@ class EmployeeDetailsHeader extends GetView<EmployeeDetailsController> {
         left: 24,
         right: 24,
       ),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.only(
+      decoration: BoxDecoration(
+        color: isFlagged ? AppColors.successLight : AppColors.surface,
+        borderRadius: const BorderRadius.only(
           bottomLeft: Radius.circular(32),
           bottomRight: Radius.circular(32),
         ),
-        boxShadow: [
+        border: isFlagged
+            ? const Border(
+                bottom: BorderSide(color: AppColors.success, width: 4),
+              )
+            : null,
+        boxShadow: const [
           BoxShadow(
             color: AppColors.shadowColor,
             blurRadius: 10,

@@ -3,6 +3,7 @@ import '../../../../core/theme/app_colors.dart';
 import 'package:get/get.dart';
 import '../../../../routes/app_routes.dart';
 import '../../data/models/employee_model.dart';
+import '../controllers/employee_controller.dart';
 
 class EmployeeListCard extends StatelessWidget {
   final Employee employee;
@@ -11,10 +12,20 @@ class EmployeeListCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final EmployeeController controller = Get.find<EmployeeController>();
+    final double calculatedYears = controller.calculateExperience(employee);
+    final bool isFlagged = controller.isFlagged(employee);
+
     return Card(
+      color: isFlagged ? AppColors.successLight : null,
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: isFlagged
+            ? const BorderSide(color: AppColors.success, width: 2)
+            : BorderSide.none,
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () {
@@ -124,7 +135,7 @@ class EmployeeListCard extends StatelessWidget {
                     Expanded(
                       child: _buildIconText(
                         Icons.work_outline,
-                        'Exp: ${employee.latestExperience!.yearsOfExperience ?? 0} yrs',
+                        'Exp: ${calculatedYears.toStringAsFixed(1).replaceAll(RegExp(r'\.0$'), '')} yrs',
                         AppColors.textSubtle,
                       ),
                     ),

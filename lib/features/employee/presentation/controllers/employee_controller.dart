@@ -12,6 +12,36 @@ class EmployeeController extends GetxController {
   final RxBool isLoading = false.obs;
   final RxString errorMessage = ''.obs;
 
+  double calculateExperience(Employee employee) {
+    final exp = employee.latestExperience;
+    if (exp == null || exp.startDate == null || exp.startDate!.isEmpty) {
+      if (exp?.yearsOfExperience != null) {
+        return double.tryParse(exp!.yearsOfExperience.toString()) ?? 0.0;
+      }
+      return 0.0;
+    }
+
+    try {
+      DateTime start = DateTime.parse(exp.startDate!);
+      DateTime end = (exp.endDate != null && exp.endDate!.isNotEmpty)
+          ? DateTime.parse(exp.endDate!)
+          : DateTime.now();
+
+      int days = end.difference(start).inDays;
+      return days / 365.25;
+    } catch (e) {
+      if (exp.yearsOfExperience != null) {
+        return double.tryParse(exp.yearsOfExperience.toString()) ?? 0.0;
+      }
+      return 0.0;
+    }
+  }
+
+  bool isFlagged(Employee employee) {
+    if (employee.status != 1) return false;
+    return calculateExperience(employee) > 5;
+  }
+
   @override
   void onInit() {
     super.onInit();

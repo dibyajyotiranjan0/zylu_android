@@ -13,6 +13,44 @@ class EmployeeDetailsController extends GetxController {
   final RxBool isLoading = true.obs;
   final RxString errorMessage = ''.obs;
 
+  double calculateTotalYearsOfExperience() {
+    final experiences = employee.value?.experience;
+    if (experiences == null || experiences.isEmpty) {
+      return 0.0;
+    }
+
+    double totalYears = 0.0;
+    for (var exp in experiences) {
+      if (exp.startDate == null || exp.startDate!.isEmpty) {
+        if (exp.yearsOfExperience != null) {
+          totalYears += exp.yearsOfExperience!.toDouble();
+        }
+        continue;
+      }
+
+      try {
+        DateTime start = DateTime.parse(exp.startDate!);
+        DateTime end = (exp.endDate != null && exp.endDate!.isNotEmpty)
+            ? DateTime.parse(exp.endDate!)
+            : DateTime.now();
+
+        int days = end.difference(start).inDays;
+        totalYears += days / 365.25;
+      } catch (e) {
+        if (exp.yearsOfExperience != null) {
+          totalYears += exp.yearsOfExperience!.toDouble();
+        }
+      }
+    }
+    return totalYears;
+  }
+
+  bool isFlagged() {
+    final profile = employee.value?.profile;
+    if (profile?.status != 1) return false;
+    return calculateTotalYearsOfExperience() > 5;
+  }
+
   int? _employeeId;
 
   @override
